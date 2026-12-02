@@ -3,4 +3,9 @@ dist
 .env
 .env.local
 *.log
+
+# Firebase service-account keys (never commit)
+*-firebase-adminsdk-*.json
+momlaunchpad-igetbelle-*.json
+*aba0811d1324.json
 .DS_Store
