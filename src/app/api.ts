@@ -593,7 +593,7 @@ export const userApi = {
     request<{ notifications: AppNotification[] }>('/api/notifications'),
 
   getInboxUnreadCount: () =>
-    request<{ unread: number }>('/api/notifications/unread-count'),
+    request<{ unread: number; facility_unread?: number }>('/api/notifications/unread-count'),
 
   markInboxRead: (id: string) =>
     request(`/api/notifications/${id}/read`, { method: 'PUT' }),

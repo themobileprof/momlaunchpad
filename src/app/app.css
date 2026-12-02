@@ -1551,7 +1551,46 @@
   }
 }
 
-/* Rewards & updates inbox */
+/* Updates inbox */
+.inbox-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.inbox-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent-deep) 14%, transparent);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inbox-tab--active {
+  border-color: var(--accent-deep);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--ink);
+}
+.inbox-tab__badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-deep);
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+}
+.facility-inbox-banner .home-prompt-card__body {
+  margin-bottom: 0;
+}
 .inbox-reward {
   margin: 10px 0 6px;
   padding: 10px 12px;

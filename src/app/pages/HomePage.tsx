@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { userApi } from '../api'
 import { BottomNav } from '../components/BottomNav'
+import { FacilityInboxBanner } from '../components/FacilityInboxBanner'
 import { HomeCommunityHighlight } from '../components/HomeCommunityHighlight'
 import { OngoingSymptomPrompt } from '../components/OngoingSymptomPrompt'
 import { VisitCheckInPrompt } from '../components/VisitCheckInPrompt'
@@ -171,6 +172,7 @@ export function AppHomePage() {
           )}
         </div>
 
+        <FacilityInboxBanner />
         <OngoingSymptomPrompt />
         <VisitCheckInPrompt />
         <HomeCommunityHighlight />

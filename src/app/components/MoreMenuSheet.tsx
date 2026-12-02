@@ -24,8 +24,8 @@ export function MoreMenuSheet({
       <div className="sheet-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="More">
         <h2 className="u-heading-sm" style={{ marginBottom: 16 }}>More</h2>
         <button type="button" className="sheet-item" onClick={onInbox}>
-          <span className="sheet-item-icon">🎁</span>
-          <span>Rewards &amp; updates</span>
+          <span className="sheet-item-icon">📬</span>
+          <span>Updates</span>
           {inboxUnread > 0 && (
             <span className="sheet-item-badge">{inboxUnread > 99 ? '99+' : inboxUnread}</span>
           )}
