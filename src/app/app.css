@@ -2344,6 +2344,37 @@
 }
 .fa-quick-card strong { display: block; margin-bottom: 4px; color: var(--ink); }
 .fa-quick-card span { font-size: 0.85rem; color: var(--ink-subtle); }
+.fa-day-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.fa-day-chip {
+  min-width: 3rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  background: var(--surface, #fff);
+  color: var(--ink-subtle);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.fa-day-chip--on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--ink);
+}
+.fa-anc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.fa-anc-summary { font-size: 0.85rem; }
 .fa-text-btn {
   border: 0;
   background: none;

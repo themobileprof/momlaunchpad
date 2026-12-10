@@ -36,6 +36,8 @@ export interface UserProfile {
   facility_announcements_opt_in?: boolean
   healthcare_facility_id?: string
   healthcare_facility_name?: string
+  anc_clinic_days?: string[]
+  anc_clinic_notes?: string
   community_onboarding_completed: boolean
   community_interests: string[]
   referral_code: string
@@ -457,6 +459,24 @@ export interface FacilityAdminPeer {
   role_title?: string
   approved_at: string
 }
+
+export interface FacilitySettings {
+  id: string
+  name: string
+  anc_clinic_days: string[]
+  anc_clinic_notes: string
+}
+
+/** Canonical weekday keys for facility ANC schedules. */
+export const ANC_CLINIC_DAYS = [
+  { key: 'monday', label: 'Mon' },
+  { key: 'tuesday', label: 'Tue' },
+  { key: 'wednesday', label: 'Wed' },
+  { key: 'thursday', label: 'Thu' },
+  { key: 'friday', label: 'Fri' },
+  { key: 'saturday', label: 'Sat' },
+  { key: 'sunday', label: 'Sun' },
+] as const
 
 export const DOCTOR_VISIT_TYPES = [
   'prenatal_checkup',

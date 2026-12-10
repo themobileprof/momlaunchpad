@@ -5,6 +5,7 @@ import type {
   ChatMessage,
   CommunityCountry,
   CommunityHealthcareFacility,
+  FacilitySettings,
   CommunityBadgeRequest,
   CommunityEvent,
   MyCommunityBadges,
@@ -586,6 +587,20 @@ export const userApi = {
         method: 'POST',
         body: JSON.stringify({ title, body }),
       },
+    ),
+
+  getFacilitySettings: (facilityId: string) =>
+    request<{ settings: FacilitySettings }>(
+      `/api/community/facility-admin/facilities/${facilityId}/settings`,
+    ),
+
+  updateFacilitySettings: (
+    facilityId: string,
+    body: { anc_clinic_days: string[]; anc_clinic_notes?: string },
+  ) =>
+    request<{ settings: FacilitySettings }>(
+      `/api/community/facility-admin/facilities/${facilityId}/settings`,
+      { method: 'PATCH', body: JSON.stringify(body) },
     ),
 
   // General notification / reward inbox

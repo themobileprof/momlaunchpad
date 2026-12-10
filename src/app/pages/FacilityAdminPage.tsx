@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { userApi } from '../api'
 import { BottomNav } from '../components/BottomNav'
 import { GradientButton, MomAppBar } from '../components/ui'
@@ -11,10 +11,26 @@ import type {
   FacilityAnnouncement,
   FacilityMember,
 } from '../types'
-import { JOURNEY_STAGES } from '../types'
+import { ANC_CLINIC_DAYS, JOURNEY_STAGES } from '../types'
 import { appPath } from '../routes'
 
 type DashTab = 'overview' | 'members' | 'broadcast' | 'team'
+
+function parseDashTab(raw: string | null): DashTab | null {
+  if (raw === 'overview' || raw === 'members' || raw === 'broadcast' || raw === 'team') {
+    return raw
+  }
+  return null
+}
+
+const ANC_DAY_LABELS: Record<string, string> = Object.fromEntries(
+  ANC_CLINIC_DAYS.map((d) => [d.key, d.label]),
+)
+
+function formatAncDays(days: string[]): string {
+  if (days.length === 0) return 'Not set yet'
+  return days.map((d) => ANC_DAY_LABELS[d] ?? d).join(', ')
+}
 
 function claimStatusLabel(status: string): string {
   switch (status) {
@@ -55,7 +71,10 @@ function initials(name: string): string {
 export function FacilityAdminPage() {
   const brand = useBrand()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { profile } = useUserProfile()
+  const deepLinkTab = parseDashTab(searchParams.get('tab'))
+  const deepLinkFacility = searchParams.get('facility')?.trim() || ''
   const [claims, setClaims] = useState<FacilityAdminClaim[]>([])
   const [approved, setApproved] = useState<FacilityAdminClaim[]>([])
   const [selectedFacilityId, setSelectedFacilityId] = useState('')
@@ -63,7 +82,9 @@ export function FacilityAdminPage() {
   const [memberTotal, setMemberTotal] = useState(0)
   const [admins, setAdmins] = useState<FacilityAdminPeer[]>([])
   const [announcements, setAnnouncements] = useState<FacilityAnnouncement[]>([])
-  const [tab, setTab] = useState<DashTab>('overview')
+  const [ancDays, setAncDays] = useState<string[]>([])
+  const [ancNotes, setAncNotes] = useState('')
+  const [tab, setTab] = useState<DashTab>(() => deepLinkTab ?? 'overview')
   const [memberQuery, setMemberQuery] = useState('')
 
   const [roleTitle, setRoleTitle] = useState('')
@@ -89,17 +110,42 @@ export function FacilityAdminPage() {
       setClaims(res.claims ?? [])
       setApproved(res.approved ?? [])
       setSelectedFacilityId((current) => {
+        if (
+          deepLinkFacility &&
+          res.approved?.some((c) => c.healthcare_facility_id === deepLinkFacility)
+        ) {
+          return deepLinkFacility
+        }
         if (current && res.approved?.some((c) => c.healthcare_facility_id === current)) {
           return current
         }
         return res.approved?.[0]?.healthcare_facility_id ?? ''
       })
+      if (deepLinkTab) setTab(deepLinkTab)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load facility admin status')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [deepLinkFacility, deepLinkTab])
+
+  function setDashTab(next: DashTab) {
+    setTab(next)
+    const params = new URLSearchParams(searchParams)
+    params.set('tab', next)
+    if (selectedFacilityId) params.set('facility', selectedFacilityId)
+    setSearchParams(params, { replace: true })
+  }
+
+  function selectFacility(id: string) {
+    setSelectedFacilityId(id)
+    setTab('overview')
+    setMemberQuery('')
+    const params = new URLSearchParams(searchParams)
+    params.set('facility', id)
+    params.set('tab', 'overview')
+    setSearchParams(params, { replace: true })
+  }
 
   useEffect(() => {
     void load()
@@ -111,6 +157,8 @@ export function FacilityAdminPage() {
       setMemberTotal(0)
       setAnnouncements([])
       setAdmins([])
+      setAncDays([])
+      setAncNotes('')
       return
     }
     let cancelled = false
@@ -119,13 +167,16 @@ export function FacilityAdminPage() {
       userApi.listFacilityMembers(selectedFacilityId),
       userApi.listFacilityAnnouncements(selectedFacilityId),
       userApi.listFacilityAdmins(selectedFacilityId),
+      userApi.getFacilitySettings(selectedFacilityId),
     ])
-      .then(([memberRes, annRes, adminRes]) => {
+      .then(([memberRes, annRes, adminRes, settingsRes]) => {
         if (cancelled) return
         setMembers(memberRes.members ?? [])
         setMemberTotal(memberRes.total ?? 0)
         setAnnouncements(annRes.announcements ?? [])
         setAdmins(adminRes.admins ?? [])
+        setAncDays(settingsRes.settings?.anc_clinic_days ?? [])
+        setAncNotes(settingsRes.settings?.anc_clinic_notes ?? '')
       })
       .catch((e) => {
         if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load center data')
@@ -137,6 +188,36 @@ export function FacilityAdminPage() {
       cancelled = true
     }
   }, [selectedFacilityId])
+
+  async function saveAncSchedule() {
+    if (!selectedFacilityId) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const res = await userApi.updateFacilitySettings(selectedFacilityId, {
+        anc_clinic_days: ancDays,
+        anc_clinic_notes: ancNotes,
+      })
+      setAncDays(res.settings.anc_clinic_days ?? [])
+      setAncNotes(res.settings.anc_clinic_notes ?? '')
+      setMessage(
+        ancDays.length === 0
+          ? 'ANC days cleared. Moms and chat will not see a schedule until you set days again.'
+          : `ANC days saved: ${formatAncDays(ancDays)}.`,
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save ANC days')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function toggleAncDay(day: string) {
+    setAncDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
+    )
+  }
 
   async function submitClaim() {
     if (!profile?.healthcare_facility_id) {
@@ -272,13 +353,9 @@ export function FacilityAdminPage() {
               approved={approved}
               selected={selected!}
               selectedFacilityId={selectedFacilityId}
-              onSelectFacility={(id) => {
-                setSelectedFacilityId(id)
-                setTab('overview')
-                setMemberQuery('')
-              }}
+              onSelectFacility={selectFacility}
               tab={tab}
-              onTab={setTab}
+              onTab={setDashTab}
               dashLoading={dashLoading}
               memberTotal={memberTotal}
               optedInCount={optedInCount}
@@ -289,6 +366,11 @@ export function FacilityAdminPage() {
               onMemberQuery={setMemberQuery}
               announcements={announcements}
               admins={admins}
+              ancDays={ancDays}
+              ancNotes={ancNotes}
+              onToggleAncDay={toggleAncDay}
+              onAncNotes={setAncNotes}
+              onSaveAncSchedule={saveAncSchedule}
               announceTitle={announceTitle}
               announceBody={announceBody}
               onAnnounceTitle={setAnnounceTitle}
@@ -685,6 +767,11 @@ function Dashboard({
   onMemberQuery,
   announcements,
   admins,
+  ancDays,
+  ancNotes,
+  onToggleAncDay,
+  onAncNotes,
+  onSaveAncSchedule,
   announceTitle,
   announceBody,
   onAnnounceTitle,
@@ -709,6 +796,11 @@ function Dashboard({
   onMemberQuery: (v: string) => void
   announcements: FacilityAnnouncement[]
   admins: FacilityAdminPeer[]
+  ancDays: string[]
+  ancNotes: string
+  onToggleAncDay: (day: string) => void
+  onAncNotes: (v: string) => void
+  onSaveAncSchedule: () => void
   announceTitle: string
   announceBody: string
   onAnnounceTitle: (v: string) => void
@@ -812,6 +904,47 @@ function Dashboard({
                   </span>
                 </button>
               </div>
+              <section className="fa-section fa-card">
+                <h2 className="fa-card-title">ANC clinic days</h2>
+                <p className="u-muted" style={{ marginTop: 0 }}>
+                  Tell MomLaunchpad which days your center runs antenatal clinic. Moms linked here
+                  can see this, and chat can use it when they ask about ANC days.
+                </p>
+                <div className="fa-day-grid" role="group" aria-label="ANC clinic days">
+                  {ANC_CLINIC_DAYS.map((d) => {
+                    const selectedDay = ancDays.includes(d.key)
+                    return (
+                      <button
+                        key={d.key}
+                        type="button"
+                        className={`fa-day-chip${selectedDay ? ' fa-day-chip--on' : ''}`}
+                        aria-pressed={selectedDay}
+                        onClick={() => onToggleAncDay(d.key)}
+                      >
+                        {d.label}
+                      </button>
+                    )
+                  })}
+                </div>
+                <label className="app-label" htmlFor="anc-notes">
+                  Optional note
+                </label>
+                <textarea
+                  id="anc-notes"
+                  className="app-input"
+                  rows={2}
+                  value={ancNotes}
+                  onChange={(e) => onAncNotes(e.target.value)}
+                  placeholder="e.g. Morning clinic 8am–12pm · book at records desk"
+                  maxLength={500}
+                />
+                <div className="fa-anc-actions">
+                  <GradientButton onClick={onSaveAncSchedule} disabled={busy}>
+                    {busy ? 'Saving…' : 'Save ANC days'}
+                  </GradientButton>
+                  <span className="u-muted fa-anc-summary">{formatAncDays(ancDays)}</span>
+                </div>
+              </section>
               <section className="fa-section">
                 <div className="fa-section-head">
                   <h2 className="fa-card-title">Recent broadcasts</h2>

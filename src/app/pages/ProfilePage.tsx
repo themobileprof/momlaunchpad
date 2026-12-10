@@ -262,6 +262,19 @@ export function ProfilePage() {
                   ? `${profile.healthcare_facility_name}${profile.city ? ` · ${profile.city}` : ''}`
                   : 'Set your area and health center for Nearby.'}
               </p>
+              {profile?.anc_clinic_days && profile.anc_clinic_days.length > 0 && (
+                <p style={{ margin: '0 0 12px' }}>
+                  ANC days:{' '}
+                  <strong>
+                    {profile.anc_clinic_days
+                      .map((d) => d.charAt(0).toUpperCase() + d.slice(1, 3))
+                      .join(', ')}
+                  </strong>
+                  {profile.anc_clinic_notes ? (
+                    <span className="u-muted"> — {profile.anc_clinic_notes}</span>
+                  ) : null}
+                </p>
+              )}
               <Link to={`${appPath('community/onboarding')}?edit=1`} className="app-btn app-btn--outline app-btn--sm" style={{ textDecoration: 'none' }}>
                 Edit community location
               </Link>
