@@ -9,9 +9,10 @@ import { appPath } from '../routes'
 import { formatRelative } from '../lib/formatRelative'
 import { resolveMediaUrl } from '../lib/mediaUrl'
 
+// Nearby is first: it ranks same health center, then city/state — the local circle default.
 const FILTERS: { value: CommunityFeedFilter; label: string }[] = [
-  { value: 'for_you', label: 'For You' },
   { value: 'nearby', label: 'Nearby' },
+  { value: 'for_you', label: 'For You' },
   { value: 'events', label: 'Events' },
   { value: 'my_posts', label: 'My Posts' },
 ]
@@ -61,7 +62,7 @@ function PostCard({ post, onLike }: { post: CommunityPost; onLike: () => void })
 
 export function CommunityPage() {
   const navigate = useNavigate()
-  const [filter, setFilter] = useState<CommunityFeedFilter>('for_you')
+  const [filter, setFilter] = useState<CommunityFeedFilter>('nearby')
   const [posts, setPosts] = useState<CommunityPost[]>([])
   const [loading, setLoading] = useState(true)
   const [onboarded, setOnboarded] = useState(true)
