@@ -434,7 +434,7 @@ export const userApi = {
       threads: { user_id: string; display_name: string; body: string; created_at: string; unread: boolean }[]
     }>('/api/community/messages/threads'),
 
-  getMessages: (withUserId: string) =>
+  getCommunityMessages: (withUserId: string) =>
     request<{
       messages: { id: string; sender_id: string; body: string; created_at: string; mine: boolean }[]
     }>(`/api/community/messages?with=${encodeURIComponent(withUserId)}`),

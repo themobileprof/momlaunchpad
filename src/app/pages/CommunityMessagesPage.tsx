@@ -37,7 +37,7 @@ export function CommunityMessagesPage() {
       return
     }
     userApi
-      .getMessages(withId)
+      .getCommunityMessages(withId)
       .then((r) => setMessages(r.messages ?? []))
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load this conversation'))
       .finally(() => setLoading(false))
