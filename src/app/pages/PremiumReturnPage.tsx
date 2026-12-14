@@ -11,17 +11,17 @@ export function PremiumReturnPage() {
 
   useEffect(() => {
     const status = params.get('status')
-    const transactionID = params.get('transaction_id')
-    if (status && status !== 'successful') {
+    const reference = params.get('reference') || params.get('trxref') || params.get('transaction_id')
+    if (status && status !== 'successful' && status !== 'success') {
       setMessage('The payment was not completed. Premium is still off.')
       return
     }
-    if (!transactionID) {
-      setMessage('Flutterwave did not send a transaction id. If you were charged, Premium turns on when the notification arrives.')
+    if (!reference) {
+      setMessage('Paystack did not send a payment reference. If you were charged, Premium turns on when the notification arrives.')
       return
     }
     userApi
-      .confirmPremium(transactionID)
+      .confirmPremium(reference)
       .then((res) => {
         if (res.ends_at) {
           setMessage(`Premium is on until ${new Date(res.ends_at).toLocaleDateString()}.`)

@@ -162,10 +162,10 @@ export const userApi = {
       body: JSON.stringify({ interval }),
     }),
 
-  confirmPremium: (transactionId: string) =>
+  confirmPremium: (reference: string) =>
     request<{ premium: boolean; ends_at?: string | null }>('/api/subscription/confirm', {
       method: 'POST',
-      body: JSON.stringify({ transaction_id: transactionId }),
+      body: JSON.stringify({ reference }),
     }),
 
   uploadCommunityImage: async (file: File) => {

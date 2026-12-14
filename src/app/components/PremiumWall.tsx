@@ -20,7 +20,7 @@ export function PremiumCheckout() {
   return (
     <div style={{ marginTop: 12 }}>
       <p className="u-body" style={{ margin: '0 0 12px' }}>
-        Premium is ₦2,000 a month, or ₦20,000 a year. You pay on Flutterwave, and the plan starts when the payment succeeds.
+        Premium is ₦2,000 a month, or ₦20,000 a year. You pay on Paystack, and the plan starts when the payment succeeds.
       </p>
       {error && <div className="u-alert u-alert--error" style={{ marginBottom: 12 }}>{error}</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
