@@ -10,6 +10,7 @@ import { offerExternalCalendar } from '../lib/reminderGoogleSync'
 import { DOCTOR_VISIT_TYPES, DOCTOR_VISIT_TYPE_LABELS } from '../types'
 import type { DoctorVisit } from '../types'
 import { appPath } from '../routes'
+import { PremiumWall, useHasFeature } from '../components/PremiumWall'
 
 export type DoctorVisitFormMode = 'schedule' | 'past' | 'update'
 
@@ -92,6 +93,7 @@ export function DoctorVisitFormPage() {
   const [error, setError] = useState('')
   const [savedVisit, setSavedVisit] = useState<DoctorVisit | null>(null)
   const [addingReminder, setAddingReminder] = useState(false)
+  const visitsAccess = useHasFeature('doctor_visits')
 
   useEffect(() => {
     if (!id) {
@@ -221,7 +223,21 @@ export function DoctorVisitFormPage() {
     }
   }
 
-  if (loading) {
+  if (visitsAccess === 'no') {
+    return (
+      <div className="user-app-content--no-nav">
+        <MomAppBar pageTitle="Visit" onBack={() => navigate(appPath('visits'))} />
+        <div style={{ padding: 16 }}>
+          <PremiumWall
+            title="Record a doctor visit"
+            body="Scheduling a visit and writing what happened are part of Premium."
+          />
+        </div>
+      </div>
+    )
+  }
+
+  if (loading || visitsAccess === 'loading') {
     return (
       <div className="user-app-content--no-nav">
         <MomAppBar pageTitle="Visit" onBack={() => navigate(appPath('visits'))} />

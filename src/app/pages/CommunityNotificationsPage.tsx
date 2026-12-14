@@ -24,6 +24,11 @@ export function CommunityNotificationsPage() {
         prev.map((x) => (x.id === n.id ? { ...x, read_at: new Date().toISOString() } : x)),
       )
     }
+    const withId = n.payload?.with as string | undefined
+    if (n.type === 'community_dm' && withId) {
+      navigate(appPath(`community/messages?with=${withId}`))
+      return
+    }
     const postId = n.payload?.post_id as string | undefined
     if (postId) navigate(appPath(`community/post/${postId}`))
   }

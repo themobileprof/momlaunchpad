@@ -24,6 +24,7 @@ function PostCard({ post, onLike }: { post: CommunityPost; onLike: () => void })
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 8 }}>
           <div style={{ minWidth: 0 }}>
             <strong>{post.is_anonymous ? 'Anonymous Mom' : post.author.display_name}</strong>
+            {post.author.is_host && <div className="u-caption">Community host</div>}
             <div className="u-caption" style={{ marginTop: 2 }}>{formatRelative(post.created_at)}</div>
           </div>
           {post.is_event && (
@@ -106,10 +107,15 @@ export function CommunityPage() {
         <MomAppBar
           pageTitle="Community"
           actions={
-            <Link to={appPath('community/notifications')} style={{ position: 'relative', color: 'var(--teal)', padding: 8 }}>
-              <IconBell />
-              {unread > 0 && <span className="notification-dot" />}
-            </Link>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <Link to={appPath('community/messages')} className="u-caption" style={{ color: 'var(--teal)', padding: 8 }}>
+                Messages
+              </Link>
+              <Link to={appPath('community/notifications')} style={{ position: 'relative', color: 'var(--teal)', padding: 8 }}>
+                <IconBell />
+                {unread > 0 && <span className="notification-dot" />}
+              </Link>
+            </span>
           }
         />
         <div className="filter-bar" role="tablist" aria-label="Community feed">

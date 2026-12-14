@@ -4,6 +4,7 @@ import { userApi } from '../api'
 import { PostImagePicker, type PendingImage } from '../components/PostImagePicker'
 import { GradientButton, MomAppBar } from '../components/ui'
 import { appPath } from '../routes'
+import { PremiumWall, useHasFeature } from '../components/PremiumWall'
 
 export function CommunityCreatePage() {
   const navigate = useNavigate()
@@ -17,6 +18,7 @@ export function CommunityCreatePage() {
   const [startsAt, setStartsAt] = useState('')
   const [eventTypes, setEventTypes] = useState<{ key: string; label: string }[]>([])
   const [error, setError] = useState('')
+  const eventsAccess = useHasFeature('community_events')
   const [loading, setLoading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState('')
 
@@ -99,7 +101,14 @@ export function CommunityCreatePage() {
           <PostImagePicker images={images} onChange={setImages} disabled={loading} />
         </div>
 
-        {mode === 'event' && (
+        {mode === 'event' && eventsAccess === 'no' && (
+          <PremiumWall
+            title="Add a local event"
+            body="Adding a local event is part of Premium. A discussion post stays open on the free plan."
+          />
+        )}
+
+        {mode === 'event' && eventsAccess === 'yes' && (
           <>
             <input className="app-input" placeholder="Event title" value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} style={{ marginBottom: 8 }} />
             <select className="app-input" value={eventType} onChange={(e) => setEventType(e.target.value)} style={{ marginBottom: 8 }}>
@@ -113,7 +122,7 @@ export function CommunityCreatePage() {
           </>
         )}
 
-        <GradientButton onClick={submit} disabled={loading}>
+        <GradientButton onClick={submit} disabled={loading || (mode === 'event' && eventsAccess !== 'yes')}>
           {loading ? (uploadProgress || 'Posting…') : 'Share with community →'}
         </GradientButton>
       </div>

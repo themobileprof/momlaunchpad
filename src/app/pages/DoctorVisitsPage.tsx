@@ -7,6 +7,7 @@ import type { DoctorVisit } from '../types'
 import { DOCTOR_VISIT_TYPE_LABELS } from '../types'
 import { isScheduledVisit, visitNeedsUpdate } from '../lib/visitCheckInLogic'
 import { appPath } from '../routes'
+import { PremiumWall, useHasFeature } from '../components/PremiumWall'
 
 function VisitRow({ visit, action }: { visit: DoctorVisit; action?: { to: string; label: string } }) {
   return (
@@ -43,6 +44,7 @@ export function DoctorVisitsPage() {
   const navigate = useNavigate()
   const [visits, setVisits] = useState<DoctorVisit[]>([])
   const [loading, setLoading] = useState(true)
+  const visitsAccess = useHasFeature('doctor_visits')
   const now = useMemo(() => new Date(), [])
 
   useEffect(() => {
@@ -77,6 +79,13 @@ export function DoctorVisitsPage() {
         <p className="u-muted" style={{ marginTop: 0 }}>
           Schedule what is coming up, then give a short update after the visit.
         </p>
+        {visitsAccess === 'no' && (
+          <PremiumWall
+            title="Record a doctor visit"
+            body="Scheduling a visit and writing what happened are part of Premium. Visits you already saved stay on this page."
+          />
+        )}
+        {visitsAccess === 'yes' && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
           <Link
             to={appPath('visits/new?mode=schedule')}
@@ -93,6 +102,7 @@ export function DoctorVisitsPage() {
             Log past visit
           </Link>
         </div>
+        )}
 
         {loading ? (
           <div className="u-center-page"><div className="u-spinner" /></div>

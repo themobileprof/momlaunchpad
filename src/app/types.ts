@@ -103,6 +103,7 @@ export interface CommunityAuthor {
   display_name: string
   photo_url?: string
   badges: string[]
+  is_host?: boolean
 }
 
 export interface CommunityPost {

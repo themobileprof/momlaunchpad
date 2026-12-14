@@ -151,6 +151,23 @@ export const userApi = {
   getQuota: (feature: string) =>
     request<{ feature: string; quota: QuotaInfo }>(`/api/subscription/quota/${feature}`),
 
+  getMyFeatures: () =>
+    request<{ features: { feature_key: string; name: string; description: string }[] }>(
+      '/api/subscription/features',
+    ),
+
+  startPremium: (interval: 'month' | 'year') =>
+    request<{ link: string; amount_ngn: number; interval: string }>('/api/subscription/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ interval }),
+    }),
+
+  confirmPremium: (transactionId: string) =>
+    request<{ premium: boolean; ends_at?: string | null }>('/api/subscription/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ transaction_id: transactionId }),
+    }),
+
   uploadCommunityImage: async (file: File) => {
     const token = getUserToken()
     const form = new FormData()
@@ -410,6 +427,22 @@ export const userApi = {
     request<CommunityStatus>('/api/community/onboarding', {
       method: 'POST',
       body: JSON.stringify({ ...body, interests: body.interests ?? [] }),
+    }),
+
+  getMessageThreads: () =>
+    request<{
+      threads: { user_id: string; display_name: string; body: string; created_at: string; unread: boolean }[]
+    }>('/api/community/messages/threads'),
+
+  getMessages: (withUserId: string) =>
+    request<{
+      messages: { id: string; sender_id: string; body: string; created_at: string; mine: boolean }[]
+    }>(`/api/community/messages?with=${encodeURIComponent(withUserId)}`),
+
+  sendMessage: (recipientId: string, body: string) =>
+    request<{ id: string; body: string; created_at: string; mine: boolean }>('/api/community/messages', {
+      method: 'POST',
+      body: JSON.stringify({ recipient_id: recipientId, body }),
     }),
 
   getCommunityFeed: (filter: CommunityFeedFilter, cursor?: string, limit = 20) => {

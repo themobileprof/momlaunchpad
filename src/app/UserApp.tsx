@@ -18,10 +18,12 @@ import { CommunityOnboardingPage } from './pages/CommunityOnboardingPage'
 import { CommunityCreatePage } from './pages/CommunityCreatePage'
 import { CommunityPostPage } from './pages/CommunityPostPage'
 import { CommunityNotificationsPage } from './pages/CommunityNotificationsPage'
+import { CommunityMessagesPage } from './pages/CommunityMessagesPage'
 import { InboxPage } from './pages/InboxPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { FacilityAdminPage } from './pages/FacilityAdminPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { PremiumReturnPage } from './pages/PremiumReturnPage'
 import { DoctorVisitsPage } from './pages/DoctorVisitsPage'
 import { DoctorVisitFormPage } from './pages/DoctorVisitFormPage'
 import { SymptomsPage } from './pages/SymptomsPage'
@@ -140,6 +142,14 @@ function UserAppRoutes() {
           }
         />
         <Route
+          path="community/messages"
+          element={
+            <UserGate>
+              <CommunityMessagesPage />
+            </UserGate>
+          }
+        />
+        <Route
           path="community/notifications"
           element={
             <UserGate>
@@ -160,6 +170,14 @@ function UserAppRoutes() {
           element={
             <UserGate>
               <FacilityAdminPage />
+            </UserGate>
+          }
+        />
+        <Route
+          path="premium/return"
+          element={
+            <UserGate>
+              <PremiumReturnPage />
             </UserGate>
           }
         />
